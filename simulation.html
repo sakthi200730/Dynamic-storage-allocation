@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulation – Dynamic Memory Allocation Simulator</title>
+    <meta name="description"
+        content="Run First Fit, Best Fit, and Worst Fit memory allocation simulations interactively." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="toast" id="toast" role="alert"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-ring"></div>
+        <p class="loading-text" id="loadingText">Running algorithm…</p>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="dashboard.html" class="nav-brand">
+            <div class="nav-brand-icon">🧠</div>
+            <span class="nav-brand-text">MemSim</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa fa-house"></i> Home</a></li>
+            <li><a href="simulation.html" class="active"><i class="fa fa-chart-bar"></i> Simulation</a></li>
+            <li><a href="about.html"><i class="fa fa-circle-info"></i> About</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="nav-user">
+                <div class="nav-avatar" id="navAvatar">?</div>
+                <span class="nav-username" id="navUsername">User</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="authLogout()">
+                <i class="fa fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-wrapper content-wrapper">
+        <div class="container">
+            <div style="padding:28px 0 20px">
+                <h1
+                    style="font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#fff 30%,var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px">
+                    Memory Allocation Simulation
+                </h1>
+                <p style="color:var(--text-muted);font-size:0.9rem">Configure partitions and processes, then run an
+                    algorithm to see results.</p>
+            </div>
+
+            <div class="sim-layout">
+                <!-- ===== LEFT: INPUT PANEL ===== -->
+                <div class="glass-card sim-panel">
+
+                    <!-- Partitions -->
+                    <div class="sim-title"><i class="fa fa-server" style="color:var(--primary-light)"></i> Memory
+                        Partitions</div>
+
+                    <div class="form-group" style="margin-bottom:12px">
+                        <label class="form-label" for="numPartitions">Number of Blocks</label>
+                        <div style="display:flex;gap:10px">
+                            <input type="number" id="numPartitions" class="form-control" min="1" max="12" value="5"
+                                placeholder="e.g. 5" style="width:100px" />
+                            <button class="btn btn-secondary btn-sm" onclick="updatePartitionInputs()">
+                                <i class="fa fa-refresh"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                    <div class="partition-inputs" id="partitionInputs"></div>
+
+                    <div style="height:1px;background:var(--glass-border);margin:20px 0"></div>
+
+                    <!-- Processes -->
+                    <div class="sim-title"><i class="fa fa-microchip" style="color:var(--secondary)"></i> Processes
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:12px">
+                        <label class="form-label" for="numProcesses">Number of Processes</label>
+                        <div style="display:flex;gap:10px">
+                            <input type="number" id="numProcesses" class="form-control" min="1" max="12" value="4"
+                                placeholder="e.g. 4" style="width:100px" />
+                            <button class="btn btn-secondary btn-sm" onclick="updateProcessInputs()">
+                                <i class="fa fa-refresh"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                    <div class="process-inputs" id="processInputs"></div>
+
+                    <div style="height:1px;background:var(--glass-border);margin:20px 0"></div>
+
+                    <!-- Algorithm Buttons -->
+                    <div class="sim-title"><i class="fa fa-bolt" style="color:var(--accent-orange)"></i> Run Algorithm
+                    </div>
+                    <div class="algo-btn-group">
+                        <button class="algo-run-btn first-fit" id="btnFirst" onclick="runAlgorithm('first')">
+                            <span><i class="fa fa-bullseye"></i> First Fit</span>
+                            <span class="arrow">→</span>
+                        </button>
+                        <button class="algo-run-btn best-fit" id="btnBest" onclick="runAlgorithm('best')">
+                            <span><i class="fa fa-gem"></i> Best Fit</span>
+                            <span class="arrow">→</span>
+                        </button>
+                        <button class="algo-run-btn worst-fit" id="btnWorst" onclick="runAlgorithm('worst')">
+                            <span><i class="fa fa-wave-square"></i> Worst Fit</span>
+                            <span class="arrow">→</span>
+                        </button>
+                    </div>
+
+                    <!-- Reset -->
+                    <button class="btn btn-danger btn-sm" style="width:100%;margin-top:14px" onclick="resetAll()">
+                        <i class="fa fa-rotate-left"></i> Reset All
+                    </button>
+
+                    <!-- Memory Visualization -->
+                    <div class="memory-vis" style="margin-top:20px">
+                        <div class="memory-vis-title"><i class="fa fa-memory"></i> Block Visualization</div>
+                        <div class="memory-blocks-vis" id="memBlocksVis">
+                            <div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:12px 0">
+                                Configure blocks above</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== RIGHT: RESULTS PANEL ===== -->
+                <div class="glass-card results-panel" id="resultsPanel">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">🧩</div>
+                        <h3 style="margin-bottom:10px;font-size:1.1rem">Ready to Simulate</h3>
+                        <p>Configure partitions and processes on the left, then click one of the algorithm buttons.</p>
+                    </div>
+
+                    <div id="resultContent" style="display:none">
+                        <!-- Results Header -->
+                        <div class="results-header">
+                            <div class="results-title">
+                                <i class="fa fa-table-list" style="color:var(--primary-light)"></i>
+                                Allocation Results
+                            </div>
+                            <span class="algo-badge" id="algoBadge"></span>
+                        </div>
+
+                        <!-- Allocation Table -->
+                        <div class="results-table-wrap">
+                            <table class="results-table" id="resultsTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Process</th>
+                                        <th>Process Size</th>
+                                        <th>Block No.</th>
+                                        <th>Block Size</th>
+                                        <th>Internal Frag</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Fragmentation Cards -->
+                        <div id="fragCardsWrap"></div>
+
+                        <!-- Step-by-step log -->
+                        <div class="step-log" id="stepLog">
+                            <div class="step-log-title"><i class="fa fa-list-check"></i> Step-by-Step Allocation Log
+                            </div>
+                            <div id="stepEntries"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="simulation.js"></script>
+    <script>
+        // ── Auth guard ──────────────────────────────────────────
+        const user = requireAuth();
+        if (user) {
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navAvatar').textContent = user.username[0].toUpperCase();
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // ── State ───────────────────────────────────────────────
+        let lastResult = null;
+
+        // ── Init on load ────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            updatePartitionInputs();
+            updateProcessInputs();
+            const preselect = sessionStorage.getItem('dma_preselect');
+            if (preselect) {
+                sessionStorage.removeItem('dma_preselect');
+                setTimeout(() => runAlgorithm(preselect), 200);
+            }
+        });
+
+        // ── Generate partition inputs ────────────────────────────
+        function updatePartitionInputs() {
+            const n = parseInt(document.getElementById('numPartitions').value) || 5;
+            const container = document.getElementById('partitionInputs');
+            container.innerHTML = '';
+            const defaults = [100, 500, 200, 300, 150, 400, 250, 350, 450, 600, 180, 220];
+            for (let i = 0; i < n; i++) {
+                const row = document.createElement('div');
+                row.className = 'input-row';
+                row.innerHTML = `
+          <label>Block B${i + 1}</label>
+          <input type="number" class="form-control partition-size" min="1" max="9999"
+            value="${defaults[i] || 100 + i * 50}" placeholder="Size" id="block${i}" />
+          <span style="font-size:0.78rem;color:var(--text-muted)">KB</span>`;
+                container.appendChild(row);
+            }
+            updateMemVis(getBlocks(), []);
+        }
+
+        // ── Generate process inputs ──────────────────────────────
+        function updateProcessInputs() {
+            const n = parseInt(document.getElementById('numProcesses').value) || 4;
+            const container = document.getElementById('processInputs');
+            container.innerHTML = '';
+            const defaults = [212, 417, 112, 426, 80, 240, 310, 190, 130, 270, 360, 90];
+            for (let i = 0; i < n; i++) {
+                const row = document.createElement('div');
+                row.className = 'input-row';
+                row.innerHTML = `
+          <label>Process P${i + 1}</label>
+          <input type="number" class="form-control process-size" min="1" max="9999"
+            value="${defaults[i] || 100 + i * 30}" placeholder="Size" id="proc${i}" />
+          <span style="font-size:0.78rem;color:var(--text-muted)">KB</span>`;
+                container.appendChild(row);
+            }
+        }
+
+        // ── Get arrays ───────────────────────────────────────────
+        function getBlocks() {
+            return Array.from(document.querySelectorAll('.partition-size'))
+                .map(inp => parseInt(inp.value) || 0);
+        }
+        function getProcesses() {
+            return Array.from(document.querySelectorAll('.process-size'))
+                .map(inp => parseInt(inp.value) || 0);
+        }
+
+        // ── Memory Block Visual Bars ─────────────────────────────
+        function updateMemVis(blocks, procBlock, processes = []) {
+            const container = document.getElementById('memBlocksVis');
+            container.innerHTML = '';
+            const maxSize = Math.max(...blocks, 1);
+
+            // Find which process is in each block
+            const blockToProc = {};
+            if (procBlock && processes.length) {
+                for (let i = 0; i < processes.length; i++) {
+                    if (procBlock[i] !== undefined && procBlock[i] !== -1) {
+                        blockToProc[procBlock[i]] = i;
+                    }
+                }
+            }
+
+            blocks.forEach((size, idx) => {
+                const isAlloc = blockToProc[idx] !== undefined;
+                const pIdx = blockToProc[idx];
+                const pSize = isAlloc ? processes[pIdx] : 0;
+                const fillPct = isAlloc ? Math.min((pSize / size) * 100, 100) : 0;
+
+                const bar = document.createElement('div');
+                bar.className = `mem-block-bar ${isAlloc ? 'allocated-bar' : 'free'}`;
+                bar.style.minWidth = '100%';
+                bar.innerHTML = `
+          <div class="fill-indicator" style="width:${fillPct}%"></div>
+          <span>B${idx + 1} — ${size} KB${isAlloc ? ` [P${pIdx + 1}: ${pSize} KB]` : ' [Free]'}</span>`;
+                container.appendChild(bar);
+            });
+        }
+
+        // ── Validate inputs ─────────────────────────────────────
+        function validateInputs() {
+            const blocks = getBlocks();
+            const procs = getProcesses();
+            if (blocks.some(b => b <= 0)) {
+                showToast('All block sizes must be greater than 0', 'error'); return false;
+            }
+            if (procs.some(p => p <= 0)) {
+                showToast('All process sizes must be greater than 0', 'error'); return false;
+            }
+            return true;
+        }
+
+        // ── Run Algorithm ────────────────────────────────────────
+        function runAlgorithm(type) {
+            if (!validateInputs()) return;
+
+            const blocks = getBlocks();
+            const processes = getProcesses();
+
+            // Show loading
+            const overlay = document.getElementById('loadingOverlay');
+            const loadText = document.getElementById('loadingText');
+            const names = { first: 'First Fit', best: 'Best Fit', worst: 'Worst Fit' };
+            loadText.textContent = `Running ${names[type]} algorithm…`;
+            overlay.classList.add('active');
+
+            setTimeout(() => {
+                // Run chosen algorithm
+                let result;
+                if (type === 'first') result = firstFit(blocks, processes);
+                else if (type === 'best') result = bestFit(blocks, processes);
+                else result = worstFit(blocks, processes);
+
+                lastResult = { ...result, type };
+                overlay.classList.remove('active');
+
+                renderResults(result, type, blocks, processes);
+                updateMemVis(blocks, result.procBlock, processes);
+            }, 700);
+        }
+
+        // ── Render Results ───────────────────────────────────────
+        function renderResults(result, type, blocks, processes) {
+            document.getElementById('emptyState').style.display = 'none';
+            const content = document.getElementById('resultContent');
+            content.style.display = 'block';
+            content.style.animation = 'fadeInUp 0.5s ease';
+
+            // Badge
+            const badgeMap = {
+                first: ['badge-first', '🎯 First Fit'],
+                best: ['badge-best', '💎 Best Fit'],
+                worst: ['badge-worst', '🌊 Worst Fit']
+            };
+            const [badgeClass, badgeText] = badgeMap[type];
+            const badge = document.getElementById('algoBadge');
+            badge.className = `algo-badge ${badgeClass}`;
+            badge.textContent = badgeText;
+
+            // Table rows
+            const rows = buildRows(blocks, processes, result.procBlock);
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+
+            rows.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = row.allocated ? 'row-allocated' : 'row-notalloc';
+                tr.style.animationDelay = `${idx * 0.06}s`;
+                tr.innerHTML = `
+          <td>${row.proc}</td>
+          <td style="font-weight:600">P${row.proc}</td>
+          <td>${row.pSize} KB</td>
+          <td>${typeof row.blockNum === 'number' ? 'B' + row.blockNum : row.blockNum}</td>
+          <td>${typeof row.blockSize === 'number' ? row.blockSize + ' KB' : row.blockSize}</td>
+          <td style="color:var(--warning)">${row.allocated ? row.internal + ' KB' : '—'}</td>
+          <td>
+            <span class="status-badge ${row.allocated ? 'status-allocated' : 'status-notalloc'}">
+              ${row.allocated ? '● Allocated' : '● Not Allocated'}
+            </span>
+          </td>`;
+                tbody.appendChild(tr);
+            });
+
+            // Fragmentation
+            const { internalFrag, externalFrag } = calcFragmentation(blocks, processes, result.procBlock);
+            const fragWrap = document.getElementById('fragCardsWrap');
+            fragWrap.innerHTML = `
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin:24px 0 12px;display:flex;align-items:center;gap:8px"><i class="fa fa-chart-pie"></i> Fragmentation Analysis</h3>
+        <div class="frag-cards">
+          <div class="frag-card frag-internal">
+            <div class="frag-card-label"><i class="fa fa-box-open"></i> Internal Fragmentation</div>
+            <div class="frag-value">${internalFrag} <span style="font-size:1rem">KB</span></div>
+            <div class="frag-desc">Unused memory inside allocated blocks</div>
+          </div>
+          <div class="frag-card frag-external">
+            <div class="frag-card-label"><i class="fa fa-boxes-stacked"></i> External Fragmentation</div>
+            <div class="frag-value">${externalFrag} <span style="font-size:1rem">KB</span></div>
+            <div class="frag-desc">Total free memory in unallocated blocks</div>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:16px 20px;margin-top:16px;display:flex;flex-wrap:wrap;gap:20px;background:rgba(0,0,0,0.15)">
+          <div>
+            <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Total Memory</span>
+            <div style="font-size:1rem;font-weight:700;margin-top:4px;font-family:'JetBrains Mono',monospace">${blocks.reduce((a, b) => a + b, 0)} KB</div>
+          </div>
+          <div>
+            <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Processes Allocated</span>
+            <div style="font-size:1rem;font-weight:700;margin-top:4px;color:var(--success);font-family:'JetBrains Mono',monospace">
+              ${result.procBlock.filter(b => b !== -1).length} / ${processes.length}
+            </div>
+          </div>
+          <div>
+            <span style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Memory Utilization</span>
+            <div style="font-size:1rem;font-weight:700;margin-top:4px;color:var(--secondary);font-family:'JetBrains Mono',monospace">
+              ${calcUtilization(blocks, processes, result.procBlock)}%
+            </div>
+          </div>
+        </div>`;
+
+            // Step log
+            const stepEntries = document.getElementById('stepEntries');
+            stepEntries.innerHTML = '';
+            result.steps.forEach((step, i) => {
+                const div = document.createElement('div');
+                div.className = 'step-entry';
+                div.style.animationDelay = `${i * 0.03}s`;
+                div.innerHTML = `<span class="step-num">${i + 1}</span><span class="step-text">${step.msg}</span>`;
+                stepEntries.appendChild(div);
+            });
+
+            showToast(`${['First', 'Best', 'Worst'][['first', 'best', 'worst'].indexOf(type)]} Fit completed!`, 'success');
+        }
+
+        function calcUtilization(blocks, processes, procBlock) {
+            const total = blocks.reduce((a, b) => a + b, 0);
+            let used = 0;
+            for (let i = 0; i < processes.length; i++) {
+                if (procBlock[i] !== -1) used += processes[i];
+            }
+            return total ? ((used / total) * 100).toFixed(1) : '0.0';
+        }
+
+        // ── Reset ────────────────────────────────────────────────
+        function resetAll() {
+            document.getElementById('numPartitions').value = 5;
+            document.getElementById('numProcesses').value = 4;
+            updatePartitionInputs();
+            updateProcessInputs();
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('resultContent').style.display = 'none';
+            lastResult = null;
+            showToast('Simulation reset!', 'info');
+        }
+    </script>
+</body>
+
+</html>

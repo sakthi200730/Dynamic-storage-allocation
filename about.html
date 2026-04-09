@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About – Dynamic Memory Allocation Simulator</title>
+    <meta name="description"
+        content="Learn about First Fit, Best Fit, and Worst Fit memory allocation algorithms and the team behind this simulator." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="toast" id="toast" role="alert"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="dashboard.html" class="nav-brand">
+            <div class="nav-brand-icon">🧠</div>
+            <span class="nav-brand-text">MemSim</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa fa-house"></i> Home</a></li>
+            <li><a href="simulation.html"><i class="fa fa-chart-bar"></i> Simulation</a></li>
+            <li><a href="about.html" class="active"><i class="fa fa-circle-info"></i> About</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="nav-user">
+                <div class="nav-avatar" id="navAvatar">?</div>
+                <span class="nav-username" id="navUsername">User</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="authLogout()">
+                <i class="fa fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-wrapper content-wrapper">
+        <div class="container">
+
+            <!-- Hero -->
+            <div class="about-hero fade-in">
+                <h1>About This Project</h1>
+                <p>
+                    The <strong>Dynamic Memory Allocation Simulator</strong> is an interactive web application that
+                    brings
+                    OS memory management concepts to life. Visualize how three classic allocation strategies handle
+                    memory partitions and processes in real-time.
+                </p>
+            </div>
+
+            <!-- Project Description -->
+            <div class="glass-card fade-in-up fade-in-delay-1" style="padding:36px 32px;margin-bottom:40px">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px">
+                    <div>
+                        <div style="font-size:2rem;margin-bottom:14px">🎯</div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px">Project Goals</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.7">
+                            Help students and developers understand how operating systems allocate memory dynamically
+                            using different partition strategies, fragmenting trade-offs, and algorithm behavior.
+                        </p>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;margin-bottom:14px">💡</div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px">Key Features</h3>
+                        <ul style="color:var(--text-secondary);font-size:0.88rem;line-height:1.85;list-style:none">
+                            <li>🔹 Three allocation algorithms</li>
+                            <li>🔹 Step-by-step process log</li>
+                            <li>🔹 Internal & external fragmentation</li>
+                            <li>🔹 Live memory block visualization</li>
+                            <li>🔹 Configurable partitions & processes</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div style="font-size:2rem;margin-bottom:14px">🛠️</div>
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:10px">Tech Stack</h3>
+                        <ul style="color:var(--text-secondary);font-size:0.88rem;line-height:1.85;list-style:none">
+                            <li>🔹 HTML5 + Vanilla CSS + JavaScript</li>
+                            <li>🔹 CSS Grid & Flexbox layouts</li>
+                            <li>🔹 Glassmorphism UI design</li>
+                            <li>🔹 LocalStorage authentication</li>
+                            <li>🔹 Responsive (mobile + desktop)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithms Section -->
+            <div class="section-header fade-in-up">
+                <h2>Algorithms Explained</h2>
+                <p>Understanding the three core memory allocation strategies</p>
+            </div>
+
+            <div class="algo-explain-grid">
+                <!-- First Fit -->
+                <div class="glass-card algo-explain-card fade-in-up fade-in-delay-1"
+                    style="border-top:3px solid var(--primary)">
+                    <span class="algo-explain-icon">🎯</span>
+                    <h3>First Fit</h3>
+                    <p>
+                        The <strong>First Fit</strong> algorithm scans memory partitions sequentially from the beginning
+                        and allocates the <em>first block that is large enough</em> to accommodate the incoming process.
+                        Once a fit is found, allocation stops immediately — no further scanning.
+                    </p>
+                    <ul class="algo-props">
+                        <li>Fastest allocation — stops at first match</li>
+                        <li>May leave large blocks for future use</li>
+                        <li>Can cause fragmentation near the start</li>
+                        <li>Simple and easy to implement</li>
+                    </ul>
+                    <div style="margin-top:16px">
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px">Complexity: <strong
+                                style="color:var(--primary-light)">O(n)</strong></div>
+                        <span class="algo-tag tag-purple">Best for: Quick allocation</span>
+                    </div>
+                </div>
+
+                <!-- Best Fit -->
+                <div class="glass-card algo-explain-card fade-in-up fade-in-delay-2"
+                    style="border-top:3px solid var(--secondary)">
+                    <span class="algo-explain-icon">💎</span>
+                    <h3>Best Fit</h3>
+                    <p>
+                        The <strong>Best Fit</strong> algorithm searches the <em>entire memory list</em> and picks the
+                        smallest block that is still large enough for the process. By minimizing wasted space inside
+                        allocated blocks, it reduces internal fragmentation at the cost of a slower search.
+                    </p>
+                    <ul class="algo-props">
+                        <li>Minimizes internal fragmentation</li>
+                        <li>Searches all blocks before deciding</li>
+                        <li>Can create many tiny external fragments</li>
+                        <li>Optimal in terms of space near the used block</li>
+                    </ul>
+                    <div style="margin-top:16px">
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px">Complexity: <strong
+                                style="color:var(--secondary)">O(n)</strong></div>
+                        <span class="algo-tag tag-cyan">Best for: Memory efficiency</span>
+                    </div>
+                </div>
+
+                <!-- Worst Fit -->
+                <div class="glass-card algo-explain-card fade-in-up fade-in-delay-3"
+                    style="border-top:3px solid var(--accent)">
+                    <span class="algo-explain-icon">🌊</span>
+                    <h3>Worst Fit</h3>
+                    <p>
+                        The <strong>Worst Fit</strong> algorithm selects the <em>largest available block</em> for each
+                        process. The idea is that leaving a large leftover makes it easier to accommodate future
+                        medium-sized processes instead of creating many tiny, unusable fragments.
+                    </p>
+                    <ul class="algo-props">
+                        <li>Leaves largest possible leftover fragment</li>
+                        <li>Good for medium-sized future requests</li>
+                        <li>Searches all blocks before deciding</li>
+                        <li>Can lead to high external fragmentation</li>
+                    </ul>
+                    <div style="margin-top:16px">
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px">Complexity: <strong
+                                style="color:var(--accent)">O(n)</strong></div>
+                        <span class="algo-tag tag-pink">Best for: Future medium requests</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="glass-card fade-in-up" style="padding:32px 28px;margin-top:40px">
+                <h3
+                    style="font-size:1.1rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-table" style="color:var(--primary-light)"></i> Algorithm Comparison
+                </h3>
+                <div class="results-table-wrap">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th style="color:var(--primary-light)">🎯 First Fit</th>
+                                <th style="color:var(--secondary)">💎 Best Fit</th>
+                                <th style="color:var(--accent)">🌊 Worst Fit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">Search Method</td>
+                                <td>Sequential (stop early)</td>
+                                <td>Full scan</td>
+                                <td>Full scan</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">Selection Criteria</td>
+                                <td>First fitting block</td>
+                                <td>Smallest fitting block</td>
+                                <td>Largest fitting block</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">Speed</td>
+                                <td>⚡ Fastest</td>
+                                <td>🔄 Moderate</td>
+                                <td>🔄 Moderate</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">Internal Fragmentation</td>
+                                <td>Medium</td>
+                                <td>Minimum</td>
+                                <td>High</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">External Fragmentation</td>
+                                <td>Medium</td>
+                                <td>High (small holes)</td>
+                                <td>Low</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:600;color:var(--text-secondary)">Time Complexity</td>
+                                <td><code>O(n)</code></td>
+                                <td><code>O(n)</code></td>
+                                <td><code>O(n)</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Fragmentation Explanation -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:40px">
+                <div class="glass-card" style="padding:28px;border-left:3px solid var(--warning)">
+                    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px;color:var(--warning)">
+                        <i class="fa fa-box-open"></i> Internal Fragmentation
+                    </h3>
+                    <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.75">
+                        Occurs when a process is allocated a block <strong>larger than it needs</strong>.
+                        The leftover space inside the allocated block is wasted — it cannot be used by any other
+                        process.
+                    </p>
+                    <div
+                        style="margin-top:16px;padding:10px 14px;background:rgba(255,152,0,0.1);border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--warning)">
+                        Internal Frag = Block Size − Process Size
+                    </div>
+                </div>
+                <div class="glass-card" style="padding:28px;border-left:3px solid var(--primary-light)">
+                    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px;color:var(--primary-light)">
+                        <i class="fa fa-boxes-stacked"></i> External Fragmentation
+                    </h3>
+                    <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.75">
+                        Occurs when <strong>free memory blocks</strong> are available but scattered and too small to
+                        satisfy any pending process request — even if the total free memory exceeds the process size.
+                    </p>
+                    <div
+                        style="margin-top:16px;padding:10px 14px;background:rgba(108,99,255,0.1);border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--primary-light)">
+                        External Frag = Σ (Unallocated Block Sizes)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section -->
+            <div class="team-section fade-in-up">
+                <div class="section-header">
+                    <h2>Project Team</h2>
+                    <p>Built with passion for OS concepts and modern web engineering</p>
+                </div>
+
+                <div class="glass-card team-card">
+                    <div class="team-avatar">S</div>
+                    <div class="team-name">Sakthi C</div>
+                    <div class="team-role">Developer & Designer</div>
+                    <p class="team-desc">
+                        Developed this Dynamic Memory Allocation Simulator as a hands-on learning tool for
+                        Operating Systems concepts. Passionate about clean code, modern UI design, and
+                        making complex CS topics interactive and accessible.
+                    </p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">HTML5</span>
+                        <span class="tech-tag">CSS3</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">OS Concepts</span>
+                        <span class="tech-tag">UI/UX Design</span>
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div style="text-align:center;margin-top:40px;margin-bottom:60px">
+                    <a href="simulation.html" class="btn btn-primary btn-lg">
+                        <i class="fa fa-play"></i> Try the Simulator
+                    </a>
+                    <a href="dashboard.html" class="btn btn-outline btn-lg" style="margin-left:14px">
+                        <i class="fa fa-house"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        const user = requireAuth();
+        if (user) {
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navAvatar').textContent = user.username[0].toUpperCase();
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+        });
+    </script>
+</body>
+
+</html>

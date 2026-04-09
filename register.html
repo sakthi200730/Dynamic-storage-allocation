@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register – Dynamic Memory Allocation Simulator</title>
+    <meta name="description" content="Create your account for the Dynamic Memory Allocation Simulator." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="toast" id="toast" role="alert"></div>
+
+    <div class="page-wrapper auth-page">
+        <div class="auth-container fade-in" style="max-width:500px">
+            <div class="auth-logo">
+                <div class="auth-logo-icon">🧠</div>
+            </div>
+
+            <div class="glass-card auth-card">
+                <div class="auth-title">
+                    <h1>Create Account</h1>
+                </div>
+                <p class="auth-subtitle">Join the Memory Allocation Simulator</p>
+
+                <form id="registerForm" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="regUsername">Username</label>
+                        <div class="input-icon-wrap">
+                            <input type="text" id="regUsername" class="form-control" placeholder="Choose a username"
+                                autocomplete="username" />
+                            <i class="fa fa-user icon"></i>
+                        </div>
+                        <span class="form-error" id="regUsernameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="regEmail">Email Address</label>
+                        <div class="input-icon-wrap">
+                            <input type="email" id="regEmail" class="form-control" placeholder="your@email.com"
+                                autocomplete="email" />
+                            <i class="fa fa-envelope icon"></i>
+                        </div>
+                        <span class="form-error" id="regEmailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="regPassword">Password</label>
+                        <div class="input-icon-wrap">
+                            <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters"
+                                autocomplete="new-password" />
+                            <i class="fa fa-lock icon"></i>
+                            <button type="button" onclick="toggleVis('regPassword','eye1')"
+                                style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.95rem;">
+                                <i class="fa fa-eye" id="eye1"></i>
+                            </button>
+                        </div>
+                        <!-- Password strength bar -->
+                        <div id="strengthBar"
+                            style="margin-top:8px;height:4px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;display:none">
+                            <div id="strengthFill"
+                                style="height:100%;border-radius:4px;transition:width 0.4s,background 0.4s;width:0%">
+                            </div>
+                        </div>
+                        <span id="strengthText"
+                            style="font-size:0.73rem;color:var(--text-muted);margin-top:4px;display:block"></span>
+                        <span class="form-error" id="regPasswordError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="regConfirm">Confirm Password</label>
+                        <div class="input-icon-wrap">
+                            <input type="password" id="regConfirm" class="form-control" placeholder="Repeat password"
+                                autocomplete="new-password" />
+                            <i class="fa fa-shield-halved icon"></i>
+                            <button type="button" onclick="toggleVis('regConfirm','eye2')"
+                                style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.95rem;">
+                                <i class="fa fa-eye" id="eye2"></i>
+                            </button>
+                        </div>
+                        <span class="form-error" id="regConfirmError"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full btn-lg" id="regBtn">
+                        <i class="fa fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="auth-footer" style="margin-top:24px">
+                    Already have an account? <a href="index.html">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        if (localStorage.getItem('dma_currentUser')) {
+            window.location.href = 'dashboard.html';
+        }
+
+        function toggleVis(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            const isText = input.type === 'text';
+            input.type = isText ? 'password' : 'text';
+            icon.className = isText ? 'fa fa-eye' : 'fa fa-eye-slash';
+        }
+
+        // Password strength
+        document.getElementById('regPassword').addEventListener('input', function () {
+            const val = this.value;
+            const bar = document.getElementById('strengthBar');
+            const fill = document.getElementById('strengthFill');
+            const txt = document.getElementById('strengthText');
+            if (!val) { bar.style.display = 'none'; txt.textContent = ''; return; }
+            bar.style.display = 'block';
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            const levels = [
+                { w: '20%', c: '#ff5252', l: 'Very Weak' },
+                { w: '40%', c: '#ff9800', l: 'Weak' },
+                { w: '60%', c: '#ffeb3b', l: 'Fair' },
+                { w: '80%', c: '#00e676', l: 'Strong' },
+                { w: '100%', c: '#00e676', l: 'Very Strong' }
+            ];
+            const lvl = levels[Math.min(score - 1, 4)] || levels[0];
+            fill.style.width = lvl.w;
+            fill.style.background = lvl.c;
+            txt.textContent = 'Strength: ' + lvl.l;
+            txt.style.color = lvl.c;
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+
+            // Clear errors
+            ['regUsernameError', 'regEmailError', 'regPasswordError', 'regConfirmError'].forEach(id => {
+                document.getElementById(id).textContent = '';
+            });
+            ['regUsername', 'regEmail', 'regPassword', 'regConfirm'].forEach(id => {
+                document.getElementById(id).classList.remove('error');
+            });
+
+            let valid = true;
+            const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!username || username.length < 3) {
+                showErr('regUsernameError', 'Username must be at least 3 characters');
+                document.getElementById('regUsername').classList.add('error');
+                valid = false;
+            }
+            if (!emailRe.test(email)) {
+                showErr('regEmailError', 'Please enter a valid email address');
+                document.getElementById('regEmail').classList.add('error');
+                valid = false;
+            }
+            if (password.length < 6) {
+                showErr('regPasswordError', 'Password must be at least 6 characters');
+                document.getElementById('regPassword').classList.add('error');
+                valid = false;
+            }
+            if (password !== confirm) {
+                showErr('regConfirmError', 'Passwords do not match');
+                document.getElementById('regConfirm').classList.add('error');
+                valid = false;
+            }
+            if (!valid) return;
+
+            const btn = document.getElementById('regBtn');
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Creating…';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const result = authRegister(username, email, password);
+                btn.innerHTML = '<i class="fa fa-user-plus"></i> Create Account';
+                btn.disabled = false;
+                if (result.success) {
+                    showToast('Account created! Redirecting to login… 🎉', 'success');
+                    setTimeout(() => window.location.href = 'index.html', 1200);
+                } else {
+                    showToast(result.message, 'error');
+                }
+            }, 700);
+        });
+
+        function showErr(id, msg) {
+            document.getElementById(id).innerHTML = '<i class="fa fa-circle-exclamation"></i> ' + msg;
+        }
+    </script>
+</body>
+
+</html>

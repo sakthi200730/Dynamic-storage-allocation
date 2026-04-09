@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard – Dynamic Memory Allocation Simulator</title>
+    <meta name="description"
+        content="Choose a memory allocation algorithm to simulate: First Fit, Best Fit, or Worst Fit." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="toast" id="toast" role="alert"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="dashboard.html" class="nav-brand">
+            <div class="nav-brand-icon">🧠</div>
+            <span class="nav-brand-text">MemSim</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="dashboard.html" class="active"><i class="fa fa-house"></i> Home</a></li>
+            <li><a href="simulation.html"><i class="fa fa-chart-bar"></i> Simulation</a></li>
+            <li><a href="about.html"><i class="fa fa-circle-info"></i> About</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="nav-user">
+                <div class="nav-avatar" id="navAvatar">?</div>
+                <span class="nav-username" id="navUsername">User</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="authLogout()" title="Logout">
+                <i class="fa fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-wrapper content-wrapper">
+        <div class="container">
+
+            <!-- Header -->
+            <div class="dashboard-header fade-in">
+                <div class="welcome-badge" id="welcomeBadge">
+                    <i class="fa fa-wave-square"></i>
+                    <span>Welcome back, <strong id="heroUsername">User</strong>!</span>
+                </div>
+                <h1 class="dashboard-title">Memory Allocation Simulator</h1>
+                <p class="dashboard-subtitle">
+                    Visualize how operating systems manage memory using dynamic allocation algorithms.
+                    Choose a partition strategy and watch the magic happen.
+                </p>
+                <a href="simulation.html" class="btn btn-primary btn-lg">
+                    <i class="fa fa-play"></i> Start Simulation
+                </a>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="stats-row fade-in-up fade-in-delay-1">
+                <div class="glass-card stat-card">
+                    <span class="stat-value">3</span>
+                    <div class="stat-label">Algorithms Available</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <span class="stat-value">∞</span>
+                    <div class="stat-label">Memory Configurations</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <span class="stat-value">2</span>
+                    <div class="stat-label">Fragmentation Types</div>
+                </div>
+                <div class="glass-card stat-card">
+                    <span class="stat-value">⚡</span>
+                    <div class="stat-label">Real-time Visualization</div>
+                </div>
+            </div>
+
+            <!-- Algorithm Cards -->
+            <div class="section-header" style="margin-top:56px">
+                <h2>Choose Your Algorithm</h2>
+                <p>Each strategy finds free memory blocks differently. Try them all!</p>
+            </div>
+
+            <div class="algo-cards-grid fade-in-up fade-in-delay-2">
+                <!-- First Fit -->
+                <div class="glass-card algo-card" onclick="goToSim('first')" tabindex="0" role="button"
+                    aria-label="Run First Fit algorithm">
+                    <div class="algo-card-icon first">🎯</div>
+                    <h3>First Fit</h3>
+                    <p>Scans memory from the beginning and allocates the <strong>first block</strong> that is large
+                        enough to hold the process.</p>
+                    <span class="algo-tag tag-purple">Fastest Search</span>
+                    <br /><br />
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Speed</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--primary-light)">★★★★☆</div>
+                        </div>
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Efficiency</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--primary-light)">★★★☆☆</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px">
+                        <span class="btn btn-outline btn-sm" style="pointer-events:none">
+                            <i class="fa fa-play"></i> Run First Fit
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Best Fit -->
+                <div class="glass-card algo-card" onclick="goToSim('best')" tabindex="0" role="button"
+                    aria-label="Run Best Fit algorithm">
+                    <div class="algo-card-icon best">💎</div>
+                    <h3>Best Fit</h3>
+                    <p>Searches all blocks and selects the <strong>smallest block</strong> that still fits the process,
+                        minimizing wasted space.</p>
+                    <span class="algo-tag tag-cyan">Most Efficient</span>
+                    <br /><br />
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Speed</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--secondary)">★★★☆☆</div>
+                        </div>
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Efficiency</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--secondary)">★★★★★</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px">
+                        <span class="btn btn-sm"
+                            style="background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.1));border:1px solid rgba(0,212,255,0.4);color:var(--secondary);border-radius:12px;padding:9px 18px;font-size:0.85rem;font-weight:600;pointer-events:none">
+                            <i class="fa fa-play"></i> Run Best Fit
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Worst Fit -->
+                <div class="glass-card algo-card" onclick="goToSim('worst')" tabindex="0" role="button"
+                    aria-label="Run Worst Fit algorithm">
+                    <div class="algo-card-icon worst">🌊</div>
+                    <h3>Worst Fit</h3>
+                    <p>Picks the <strong>largest available block</strong>, leaving the biggest leftover fragment for
+                        future small processes.</p>
+                    <span class="algo-tag tag-pink">Max Leftover</span>
+                    <br /><br />
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Speed</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--accent)">★★★☆☆</div>
+                        </div>
+                        <div style="text-align:center">
+                            <div style="font-size:0.75rem;color:var(--text-muted)">Efficiency</div>
+                            <div style="font-size:1rem;font-weight:700;color:var(--accent)">★★☆☆☆</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px">
+                        <span class="btn btn-sm"
+                            style="background:linear-gradient(135deg,rgba(255,101,132,0.2),rgba(255,101,132,0.1));border:1px solid rgba(255,101,132,0.4);color:var(--accent);border-radius:12px;padding:9px 18px;font-size:0.85rem;font-weight:600;pointer-events:none">
+                            <i class="fa fa-play"></i> Run Worst Fit
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Info Section -->
+            <div class="glass-card" style="margin-top:48px;padding:32px 28px;margin-bottom:48px">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px">
+                    <div>
+                        <div style="font-size:1.5rem;margin-bottom:10px">🔢</div>
+                        <h4 style="font-weight:700;margin-bottom:8px">Configure Partitions</h4>
+                        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.65">Set the number of
+                            memory blocks and their individual sizes in the simulation panel.</p>
+                    </div>
+                    <div>
+                        <div style="font-size:1.5rem;margin-bottom:10px">⚙️</div>
+                        <h4 style="font-weight:700;margin-bottom:8px">Define Processes</h4>
+                        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.65">Add processes with
+                            their memory requirements and let the algorithm find suitable blocks.</p>
+                    </div>
+                    <div>
+                        <div style="font-size:1.5rem;margin-bottom:10px">📊</div>
+                        <h4 style="font-weight:700;margin-bottom:8px">Analyze Fragmentation</h4>
+                        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.65">View internal and
+                            external fragmentation results, and understand memory efficiency.</p>
+                    </div>
+                    <div>
+                        <div style="font-size:1.5rem;margin-bottom:10px">🔄</div>
+                        <h4 style="font-weight:700;margin-bottom:8px">Compare Algorithms</h4>
+                        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.65">Run all three
+                            algorithms and compare outputs side by side.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        const user = requireAuth();
+        if (user) {
+            document.getElementById('navUsername').textContent = user.username;
+            document.getElementById('navAvatar').textContent = user.username[0].toUpperCase();
+            document.getElementById('heroUsername').textContent = user.username;
+        }
+
+        // Scrolled navbar
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        function goToSim(algo) {
+            sessionStorage.setItem('dma_preselect', algo);
+            window.location.href = 'simulation.html';
+        }
+    </script>
+</body>
+
+</html>
